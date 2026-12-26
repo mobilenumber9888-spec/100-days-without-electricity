@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>١٠٠ ڕۆژ بێ کارەبا</title>
+<meta name="claude:search" content="یارییەکی مانەوەی دوو ڕەهەندی بە کوردیی سۆرانی بۆ مۆبایل بە پانی. بە جۆیستیک دەجوڵێیت، ئاو و خۆراک کۆدەکەیتەوە و ١٠٠ ڕۆژ بێ کارەبا دەژیت.">
+<style>
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;overflow:hidden;background:#000}
+#g{position:fixed;left:0;top:0;touch-action:none;user-select:none;-webkit-user-select:none;transform-origin:0 0}
+</style>
+</head>
+<body>
+<canvas id="g"></canvas>
+<input id="nm" maxlength="12" placeholder="ناوت بنووسە" aria-label="ناوی کارەکتەر" style="position:fixed;left:50%;top:50%;width:160px;margin:-18px -80px;font-size:18px;text-align:center">
+<script>
+const c=document.getElementById('g'),x=c.getContext('2d');
+let W,H,rot,S,ox,oy;
+function size(){rot=innerHeight>innerWidth;W=rot?innerHeight:innerWidth;H=rot?innerWidth:innerHeight;const d=typeof set=='undefined'?1:Q[set.q][1]/H;c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px';document.getElementById('nm').style.transform=rot?'rotate(90deg) translateY(110px)':'translateY(110px)';c.style.transform=rot?`translateX(${innerWidth}px) rotate(90deg)`:'';x.setTransform(d,0,0,d,0,0);S=Math.min(W/800,H/450);ox=(W-800*S)/2;oy=(H-450*S)/2}
+addEventListener('resize',()=>size());
+const ku=n=>String(Math.round(n)).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const spots=[
+{k:'hut',x:400,y:120,n:'بخەوە'},{k:'spring',x:75,y:120,n:'ئاو هەڵبگرە'},{k:'tanur',x:270,y:150,n:'نان بکە (٢🌾 ١🪵)'},{k:'barrel',x:505,y:150,n:'بەرمیل'},
+{k:'coop',x:620,y:115,n:'هێلکە کۆبکەرەوە'},{k:'goat',x:725,y:220,n:'بزنەکە بدۆشە'},{k:'wood',x:725,y:375,n:'دار ببڕە'},
+{k:'wheat',x:125,y:345,n:'گەنم'},{k:'veg',x:370,y:360,n:'تەماتە'},{k:'rasul',x:570,y:310,n:'قسە لەگەڵ مام ڕەسوڵ'},
+{k:'pond',x:200,y:700,n:'ماسی بگرە'},{k:'hawre',x:600,y:600,n:'قسە لەگەڵ هاوڕێ'},
+{k:'amina',x:1050,y:200,n:'قسە لەگەڵ پوورە ئامینە'},{k:'azad',x:1420,y:380,n:'قسە لەگەڵ ئازادی شوان'},
+{k:'bees',x:1400,y:130,n:'هەنگوین وەربگرە'},{k:'apple',x:1150,y:700,n:'سێو لێبکەرەوە'},{k:'mill',x:1430,y:720,n:'ئاش: ٣🌾 = ٥ نان'},
+{k:'bridge',x:775,y:450,n:'پرد دروست بکە (٨ 🪵)'},
+{k:'npc',x:1000,y:620,who:'عەبدوڵا - دارتاش',col:'#6a4a2a',gift:['wood',3,'🪵']},{k:'npc',x:1300,y:320,lv:2,who:'وەستا عوسمان - بەننا',col:'#777',gift:['coin',10,'🪙']},{k:'npc',x:2250,y:820,lv:4,who:'دکتۆر بەروار - پزیشک',col:'#dfe8ee',gift:['milk',2,'🥛']},
+{k:'npc',x:980,y:830,lv:5,who:'کاک ڕێبوار - جووتیار',col:'#4f7a35',gift:['wheat',4,'🌾']},{k:'npc',x:1620,y:120,lv:8,who:'نەسرین خان - دروومان',col:'#a03d70',gift:['wool',2,'🧶']},{k:'npc',x:1620,y:600,lv:11,who:'کاک هیوا - شۆفێر',col:'#35619a',gift:['coin',20,'🪙']},{k:'npc',x:1620,y:820,lv:18,who:'مام تاهیر - ماسیگر',col:'#2f7d78',gift:['fish',3,'🐟']},
+{k:'corn',x:430,y:800,n:'گەنمەشامی'},{k:'potato',x:620,y:800,n:'پەتاتە',lv:2},{k:'melon',x:620,y:660,n:'شووتی',lv:5},
+{k:'up',x:500,y:90,n:'خانوو گەورە بکە'},{k:'shop',x:1750,y:220,n:'بازاڕ: بفرۆشە و بکڕە'},
+{k:'npc',x:1950,y:450,lv:3,who:'وەستا کەریم',col:'#555a66',gift:['wood',5,'🪵']},{k:'npc',x:2000,y:120,lv:6,who:'مامۆستا شیلان',col:'#2f6f9f',gift:['coin',15,'🪙']},
+{k:'npc',x:1800,y:700,lv:9,who:'دکتۆر ڕۆژان',col:'#e8e8e8',gift:['honey',2,'🍯']},{k:'npc',x:2100,y:700,lv:12,who:'داپیرە گوڵێ',col:'#7a2f5f',gift:['bread',4,'🫓']},
+{k:'npc',x:1950,y:820,lv:15,who:'ئەندازیار دیار',col:'#c9751a',gift:['coin',40,'🪙']}];
+const n=k=>p.c[k]||0;
+const LV=[['٥ نانت هەبێت',()=>p.bread>=5],['شتێک لە بازاڕ بفرۆشە',()=>p.sold>0],['بەرمیلی باران دروست بکە',()=>p.barrel],['پرد دروست بکە',()=>p.bridge],['٣ جار ماسی بگرە',()=>n('pond')>=3],
+['خانووەکەت گەورە بکە',()=>p.house>=1],['٥٠ پارەت هەبێت',()=>p.coin>=50],['ئامینە و ئازاد ببینە',()=>n('amina')&&n('azad')],['٥ جار دروێنە بکە',()=>p.harv>=5],['خانوو بکە بە دوو نهۆم',()=>p.house>=2],
+['٨ جار دار ببڕە',()=>p.trees>=8],['٤ جار نان بدە بە مام ڕەسوڵ',()=>p.friends>=4],['١٥٠ پارەت هەبێت',()=>p.coin>=150],['٣ جار ئاش بەکاربهێنە',()=>n('mill')>=3],['١٥ جار دروێنە بکە',()=>p.harv>=15],
+['کۆشک دروست بکە',()=>p.house>=3],['١٠ هەنگوینت هەبێت',()=>p.honey>=10],['٤٠ شت بفرۆشە',()=>p.sold>=40],['٤٠٠ پارەت هەبێت',()=>p.coin>=400],];
+for(let i=1;i<=50;i++){const[t,key,step]=[['شت بفرۆشە','sold',12],['جار دروێنە بکە','harv',4],['جار دار ببڕە','trees',3],['پارەت هەبێت','coin',60],['جار نان بدە بە مام ڕەسوڵ','friends',2]][(i-1)%5],g=(key=='sold'?40:key=='harv'?15:key=='trees'?8:key=='coin'?350:4)+step*Math.ceil(i/5);LV.push([ku(g)+' '+t,()=>p[key]>=g])}
+LV[69]=['تا ڕۆژی ١٠٠ بمێنەوە',()=>p.day>100];LV.push(['بە ئازادی بژی',()=>false]);
+const PRICE={bread:4,egg:3,milk:5,tom:4,fish:7,honey:12,apple:3,corn:5,potato:4,melon:15,wheat:2,wool:10};
+const ICON={bread:'🫓',egg:'🥚',milk:'🥛',tom:'🍅',fish:'🐟',honey:'🍯',apple:'🍎',corn:'🌽',potato:'🥔',melon:'🍉',wheat:'🌾',wool:'🧶'};
+const FOOD={corn:['🌽',18],potato:['🥔',20],melon:['🍉',30],fish:['🐟',26],honey:['🍯',20],apple:['🍎',12],bread:['🫓',22],egg:['🥚',14],milk:['🥛',16],tom:['🍅',12]};
+let warnT=0,scene=null,back,menu=null,set={q:2,snd:1,mus:1},p,joy={id:null,x:0,y:0},msg,msgT,state='intro';
+function reset(){p={x:400,y:210,food:80,water:80,hp:100,day:1,t:0,bread:2,egg:0,milk:0,tom:0,wheat:2,wood:2,barrel:0,stored:0,rain:0,next:6,friends:0,face:1,walk:0,fish:0,honey:0,apple:0,lv:0,c:{},bridge:0,prize:'',pt:0,coin:10,corn:0,potato:0,melon:0,wool:0,sold:0,harv:0,trees:0,house:0,axe:0,boots:0,lamp:0,hens:0,goats:0,car:0,worker:0,name:'هەژار',shirt:'#3f5e4a',snow:0,vx:0,vy:0,cx:1750,cy:330,drive:0,endless:0,tractor:0,turbo:0,cow:0,built:[],dog:0};scene=menu=null;spots.forEach(s=>{s.cd=0;s.g=0;s.h=0})}
+reset();
+function say(m,t=3.5){msg=m;msgT=t}
+function newDay(){p.day++;p.t=0;p.snow=+(p.day==4||p.day>75||(p.day>10&&Math.random()<.18));if(p.snow)say('❄️ بەفر دەبارێت');spots.forEach(s=>{if(s.cd)s.cd--;if(s.g>1)s.g--});
+ p.coin+=3*count('house');p.egg+=count('coop');p.apple+=count('tree');
+ if(p.day>100&&!p.endless){state='win';return}
+ if(p.day==p.next){p.rain=14;p.next+=8+Math.floor(Math.random()*7);spots.forEach(s=>{if(s.g>1)s.g=1});say('🌧️ باران دەبارێت! کێڵگەکان پێگەیشتن')}
+ const e={2:'گوندەکە تاریکە. تەندوورەکە داگیرسێنە',20:'مام ڕەسوڵ: «کوڕم، زەوی برسیمان ناکات»',50:'نیوەی ڕێگاکەت بڕی!',75:'زستان هات، بەفر دەبارێت',95:'ڕووناکییەک لەسەر چیاکە دیارە...'}[p.day];if(e)say(e)}
+const on=s=>(s.lv||0)<=p.lv;
+const city=(n)=>[{k:'trade',x:170,y:240,n:'بفرۆشە بە '+ku(n)+' هێندە',mul:n},{k:'deluxe',x:620,y:240,n:'کڕینی شتی باش'}];
+const IN={drive:[],hawler:city(2),penjwen:city(3),hut:[{k:'bed',x:180,y:170,n:'لەسەر دۆشەک بخەوە'},{k:'table',x:430,y:250,n:'نان بخۆ'},{k:'ward',x:640,y:150,n:'جل بگۆڕە'},{k:'door',x:400,y:400,n:'بچۆ دەرەوە'}],
+shop:[{k:'sell',x:180,y:170,n:'بفرۆشە'},{k:'buy',x:400,y:170,n:'بکڕە'},{k:'animals',x:630,y:170,n:'بازاڕی ئاژەڵ و سەیارە'},{k:'door',x:400,y:400,n:'بچۆ دەرەوە'}]};
+let trip;
+const ROADS={hawler:[300,'هەولێر'],penjwen:[560,'پێنجوێن']};
+function startTrip(to,home){if(!home)back=[2260,ROADS[to][0]];trip={to,home,t:0};p.x=home?2330:80;p.y=335;p.vx=p.vy=0;scene='drive';menu=null;p.face=home?-1:1;say(home?'دەگەڕێیتەوە بۆ گوند...':'بەرەو '+ROADS[to][1]+'...',3)}
+function go(k){scene=k;menu=null;p.x=170;p.y=335;p.face=1;p.vx=p.vy=0;say(k=='hawler'?'بەخێربێیت بۆ هەولێر ☀️':'بەخێربێیت بۆ پێنجوێن ❄️')}
+function enter(k){if(p.drive){p.drive=0;p.cx=p.x;p.cy=p.y}back=[p.x,p.y+10];scene=k;p.x=400;p.y=340}
+const near=()=>(scene?IN[scene]:[...spots.filter(on),...extra()]).find(s=>Math.hypot(s.x-p.x,s.y-p.y)<60);
+function once(s,f){if(s.cd)return say('سبەی وەرەوە',1.5);s.cd=1;f()}
+function act(){const s=near();if(!s)return say('نزیک شوێنێک بکەوە',1.5);const k=s.k;beep(520);
+ if(k=='road'){if(!p.drive)return say('ڕێگاکە دوورە، بە سەیارە وەرە 🚗 (لە بازاڕ دەفرۆشرێت)');return open_('🛣️ بۆ کوێ دەچیت؟',()=>[['🏙️ هەولێر - گەرم (نرخ ×٢)',()=>go('hawler')],['🏔️ پێنجوێن - بەفر (نرخ ×٣)',()=>go('penjwen')]])}
+ if(k=='trade')return open_('💰 فرۆشتن ×'+ku(s.mul),()=>Object.keys(PRICE).filter(i=>p[i]>0).map(i=>[ICON[i]+' ×'+ku(p[i])+' +'+ku(p[i]*PRICE[i]*s.mul)+'🪙',()=>{p.coin+=p[i]*PRICE[i]*s.mul;p.sold+=p[i];p[i]=0}]));
+ if(k=='deluxe')return open_('✨ شتی باش',()=>[buy('🍖 کەباب (تێر و پڕ)',15,()=>{p.food=100;p.water=100}),buy('🚜 تراکتۆر (دروێنە ×٢)',350,()=>p.tractor=1,p.tractor),buy('🏎️ مەکینەی خێرا',250,()=>p.turbo=1,p.turbo),buy('🐄 مانگا (ڕۆژی +٣🥛)',200,()=>p.cow++)]);
+ if(k=='door'&&(scene=='hawler'||scene=='penjwen'))return startTrip(scene,true);
+ if(k=='door'){scene=null;[p.x,p.y]=back;return}
+ if(k=='table')return eat();if(k=='ward')return wardrobe();
+ if(k=='sell'||k=='buy'||k=='animals')return market(k);
+ if(k=='hut')return enter('hut');if(k=='shop')return enter('shop');if(!(k=='pond'&&s.cd))p.c[k]=(p.c[k]||0)+1;
+ if(k=='pond')once(s,()=>{p.fish+=2;say('+٢ ماسی 🐟')});else if(k=='bees')once(s,()=>{p.honey++;say('+١ هەنگوین 🍯')});else if(k=='apple')once(s,()=>{p.apple+=4;say('+٤ سێو 🍎')});
+ else if(k=='mill'){if(p.wheat<3)return say('٣ گەنمت دەوێت');p.wheat-=3;p.bread+=5;say('ئاشی ئاوی: +٥ نان')}
+ else if(k=='hawre')once(s,()=>{p.wood+=2;say('هاوڕێ: «مامە، دارم بۆ کۆکردیتەوە!» +٢🪵',4)});
+ else if(k=='amina')once(s,()=>{p.hp+=30;say('پوورە ئامینە: «ئەم گیایە بخۆرەوە، چاک دەبیتەوە» ❤️',4)});
+ else if(k=='azad')once(s,()=>{p.wool+=2;say('ئازاد: «خوریی مەڕەکان، بیفرۆشە» +٢🧶',4)});
+ else if(k=='npc')once(s,()=>{const[g,v,i]=s.gift;p[g]+=v;say(s.who+': «ئەمە بۆ تۆ» +'+ku(v)+i,4)});
+  else if(k=='up'){if(p.house>=3)return say('کۆشکەکەت تەواوە');const w=8+p.house*6,m=20+p.house*50;if(p.wood<w||p.coin<m)return say('پێویستە: '+ku(w)+'🪵 و '+ku(m)+'🪙');p.wood-=w;p.coin-=m;p.house++;say('🏡 خانووەکەت گەورە بوو!')}
+ else  if(k=='bed'){p.food-=8;p.water-=8;p.egg+=p.hens;p.milk+=p.goats+p.cow*3;if(p.worker&&p.coin>=5){p.coin-=5;p.wheat+=3;p.tom+=2;p.corn+=2}p.hp+=25+p.house*15;p.food+=p.house*2;msgT=0;newDay();if(msgT<=0)say('لە کوخەکەت نوستیت. بەیانی باش!',2)}
+ else if(k=='bench'){p.hp+=5;say('کەمێک پشووت دا 😌',1.2)}
+ else if(k=='spring'){p.water+=30;say('ئاوی کانی 💧',1.2)}
+ else if(k=='tanur'){if(p.wheat<2||p.wood<1)return say('٢ گەنم و ١ دارت دەوێت');p.wheat-=2;p.wood--;p.bread+=3;say('+٣ نانی تیری گەرم 🫓')}
+ else if(k=='barrel'){if(!p.barrel){if(p.wood<4)return say('٤ دارت دەوێت');p.wood-=4;p.barrel=1;say('بەرمیلەکە دروست بوو')}else if(p.stored>0){const u=Math.min(p.stored,40);p.stored-=u;p.water+=u;say('ئاوی باران 💧',1.2)}else say('بەرمیلەکە بەتاڵە')}
+ else if(k=='coop')once(s,()=>{p.egg+=2;say('+٢ هێلکە 🥚')});
+ else if(k=='goat')once(s,()=>{p.milk++;say('+١ شیر 🥛')});
+ else if(k=='wood'){if(s.cd)return say('دارەکە بڕاوە، سبەینێ دەڕوێتەوە',1.5);s.h+=p.axe?3:1;if(s.h<3)say('🪓 تەق! '+ku(s.h)+' لە ٣',1);else{s.h=0;s.cd=2;p.wood+=4;p.trees++;say('دارەکە کەوت! +٤ 🪵')}}
+ else if(k=='bridge'){if(p.bridge)return say('پردەکە دروستە، بپەڕەوە',1.5);if(p.wood<8)return say('٨ دارت دەوێت. بڕۆ دار ببڕە');p.wood-=8;p.bridge=1;say('🌉 پردت دروست کرد!')}
+ else if(k=='rasul')once(s,()=>{if(p.bread>0){p.bread--;p.friends++;p.wheat+=3;say('مام ڕەسوڵ: «دەستت خۆش! ئەم گەنمە ببە» +٣🌾',4)}else say('مام ڕەسوڵ: «نانت نییە؟ گەنم بچێنە و لە تەندوور بیکە»',4)});
+ else{if(!s.g){s.g=k=='wheat'?3:4;say('تۆوت چاند 🌱 چەند ڕۆژێک چاوەڕێ بە')}else if(s.g>1)say('هێشتا پێنەگەیشتووە. باران خێرای دەکات');else{s.g=0;const[g,v]={wheat:['wheat',6],veg:['tom',4],corn:['corn',5],potato:['potato',5],melon:['melon',2]}[k];p[g]+=v*(p.tractor?2:1);p.harv++;say('دروێنە! +'+ku(v)+ICON[g])}}
+ clamp()}
+const buy=(t,c,f,max)=>['بکڕە '+t+' - '+ku(c)+'🪙',()=>{if(max)return say('هەتە');if(p.coin<c)return say('پارەت کەمە');p.coin-=c;f()}];
+const cell=i=>menu.grid?[W/2+(3-i%7)*92,110+Math.floor(i/7)*92,82,82]:[W/2+(i%2?-148:148),88+Math.floor(i/2)*46,282,40];
+const NAME={bread:'نان',egg:'هێلکە',milk:'شیر',tom:'تەماتە',fish:'ماسی',honey:'هەنگوین',apple:'سێو',corn:'گەنمەشامی',potato:'پەتاتە',melon:'شووتی',wheat:'گەنم',wool:'خوری'};
+function rr(a,b,w,h,r,col,line){x.fillStyle=col;x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h);x.fill();if(line){x.strokeStyle=line;x.lineWidth=2;x.stroke()}}
+function drawMenu(){box(0,0,W,H,'#000a');const pw=Math.min(W-12,680);rr((W-pw)/2,6,pw,H-12,18,grad(0,H,'#4b3420','#1f140b'),'#d9a441');
+ rr(W/2-130,14,260,34,17,grad(14,34,'#f3c565','#b97f24'));txt(menu.title,W/2,32,16,'#2a1a05');rr(W/2-pw/2+12,14,44,34,17,'#b33a2b','#ffb4a8');txt('✖',W/2-pw/2+34,31,18);
+ const it=menu.items();if(!it.length)txt('هیچت نییە بۆ فرۆشتن',W/2,H/2,16);
+ it.forEach((r,i)=>{const[u,v,w,h]=cell(i);rr(u-w/2,v-h/2,w,h,12,r[2]||grad(v-h/2,h,'#8a6238','#5c3f22'),'#e8bd6a88');
+  if(menu.grid){x.globalAlpha=r[4]?1:.35;txt(r[3],u,v-13,30);txt(r[0],u,v+17,11,'#f4e2c0');x.globalAlpha=1;rr(u+w/2-28,v-h/2+3,25,18,9,'#1f140b');txt(ku(r[4]),u+w/2-15,v-h/2+12,11,'#ffd766')}else txt(r[0],u,v,13)});
+ if(msgT>0)txt(msg,W/2,H-20,13,'#ffe08a')}
+function open_(title,items){joy={id:null,x:0,y:0};menu={title,items}}
+function market(k){open_('🏪 بازاڕ',()=>k=='sell'?Object.keys(PRICE).filter(i=>p[i]>0).map(i=>[ICON[i]+' ×'+ku(p[i])+' بفرۆشە +'+ku(p[i]*PRICE[i])+'🪙',()=>{p.coin+=p[i]*PRICE[i];p.sold+=p[i];p[i]=0}]):
+ k=='buy'?[buy('٥🪵',10,()=>p.wood+=5),buy('٤🌾',12,()=>p.wheat+=4),buy('🪓 تەور',40,()=>p.axe=1,p.axe),buy('👢 پێڵاو',60,()=>p.boots=1,p.boots),buy('🏮 فانۆس',50,()=>p.lamp=1,p.lamp)]:
+ [buy('🐕 سەگی هاوڕێ',45,()=>p.dog=1,p.dog),buy('🐔 مریشک',30,()=>p.hens++),buy('🐐 بزن',70,()=>p.goats++),buy('🚗 سەیارە',300,()=>p.car=1,p.car),buy('👷 کرێکار (ڕۆژی ٥🪙)',80,()=>p.worker=1,p.worker)])}
+function bag(){open_('🎒 جانتای '+p.name,()=>[...Object.keys(ICON).map(i=>[NAME[i],()=>{},0,ICON[i],p[i]]),['پارە',()=>{},0,'🪙',p.coin],['دار',()=>{},0,'🪵',p.wood]]);menu.grid=1}
+const COL=['#3f5e4a','#2b4c7e','#8c2f2f','#5b3a78','#222','#b07a1e'];
+function wardrobe(){open_('👕 جلەکانت هەڵبژێرە',()=>COL.map((c,n)=>['جلی ژمارە '+ku(n+1),()=>p.shirt=c,c]))}
+const Q=[['نزم 320p - 10fps',320,10],['مامناوەند 720p - 30fps',720,30],['بەرز 1080p - 60fps',1080,60],['4K - 60fps',2160,60]];
+function settings(){open_('⚙️ ڕێکخستن',()=>[...Q.map((q,n)=>[(set.q==n?'✅ ':'')+q[0],()=>{set.q=n;size()}]),['🔊 دەنگ: '+(set.snd?'هەیە':'نییە'),()=>set.snd^=1],['🎵 ئاواز: '+(set.mus?'هەیە':'نییە'),()=>set.mus^=1]])}
+let ac,note=0;
+function beep(f,v=.08,d=.12){if(!ac||!(v<.05?set.mus:set.snd))return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+setInterval(()=>{if(state=='play')beep([262,294,330,392,440,392,330,294][note++%8],.03,.6)},700);
+function save(){if(state!='play')return;try{localStorage.setItem('v1',JSON.stringify({p:scene?{...p,x:back[0],y:back[1]}:p,set,sp:spots.map(s=>[s.cd,s.g,s.h])}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('v1'));if(!d)return;Object.assign(p,d.p);Object.assign(set,d.set);d.sp.forEach((v,i)=>[spots[i].cd,spots[i].g,spots[i].h]=v)}catch(e){}}
+setInterval(save,3000);addEventListener('pagehide',save);document.addEventListener('visibilitychange',save);
+function eat(){const k=Object.keys(FOOD).find(k=>p[k]>0);if(!k)return say('خواردنت نەماوە!');if(p.food>90)return say('تێریت',1.2);p[k]--;p.food+=FOOD[k][1];clamp();say('خواردت '+FOOD[k][0],1)}
+function clamp(){p.food=Math.max(0,Math.min(100,p.food));p.water=Math.max(0,Math.min(100,p.water));p.hp=Math.max(0,Math.min(100,p.hp))}
+function pt(e){const a=rot?e.clientY:e.clientX,b=rot?innerWidth-e.clientX:e.clientY;return[a,b]}
+const eatB=()=>[W-92,62],gear=()=>[W-40,62],btn=()=>[W-80,H-80],base=()=>[90,H-90];
+c.onpointerdown=e=>{const[a,b]=pt(e);
+ if(menu&&state=='play'){if(a<W/2-Math.min(W-12,680)/2+70&&b<60){menu=null}else menu.items().some((r,i)=>{const[u,v,w,h]=cell(i);if(Math.abs(a-u)<w/2&&Math.abs(b-v)<h/2){r[1]();beep(700);save();return true}});return}
+ if(!ac)try{ac=new AudioContext}catch(e){}
+ if(state=='win'){if(Math.abs(b-H/2-40)<30){if(a>W/2)p.endless=1;else reset();state='play';save()}return}
+ if(state=='play'&&canCar()&&Math.hypot(a-carB()[0],b-carB()[1])<40)return toggleCar();
+ if(state=='play'&&!scene&&Math.hypot(a-buildB()[0],b-buildB()[1])<36)return buildMenu();
+ if(state!='play'){const i=document.getElementById('nm'),v=(i.value||'').trim(),cont=state=='intro';reset();if(cont)load();p.name=v||p.name;i.hidden=true;i.blur&&i.blur();size();state='play';say('✋ کارکردن، 🎒 جانتا. نان لە ماڵەوە بخۆ',5);const r=document.documentElement;if(r.requestFullscreen)r.requestFullscreen().catch(()=>{});return}
+ if(a<W/2){joy.id=e.pointerId;move(e)}else if(Math.hypot(a-btn()[0],b-btn()[1])<60)act();else if(Math.hypot(a-eatB()[0],b-eatB()[1])<25)bag();else if(Math.hypot(a-gear()[0],b-gear()[1])<25)settings()};
+function move(e){if(e.pointerId!=joy.id)return;const[a,b]=pt(e),[cx,cy]=base();let dx=(a-cx)/45,dy=(b-cy)/45,l=Math.max(1,Math.hypot(dx,dy));joy.x=dx/l;joy.y=dy/l}
+c.onpointermove=move;
+c.onpointerup=c.onpointercancel=e=>{if(e.pointerId==joy.id)joy={id:null,x:0,y:0}};
+const keys={};onkeydown=e=>{if(e.target&&e.target.id=='nm')return;keys[e.key]=1;if(e.key==' '){if(state=='play')act();else if(state!='win'){reset();state='play'}}};onkeypress=e=>{if(e.key=='e'&&state=='play')eat()};onkeyup=e=>keys[e.key]=0;
+function txt(t,a,b,s,col='#fff'){x.font=`bold ${s}px system-ui,sans-serif`;x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.fillText(t,a,b)}
+function circle(a,b,r,col){x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,7);x.fill()}
+function bar(i,v,y,col){txt(i,24,y,18);x.fillStyle='#0008';x.fillRect(42,y-7,120,14);x.fillStyle=col;x.fillRect(42,y-7,v*1.2,14)}
+function weather(){const t=performance.now()/1000;
+ if(p.rain>0){box(0,0,W,H,'#14233f55');for(const[n,v,l,c_]of[[90,380,9,'#9cc4ee66'],[70,560,17,'#cfe6ffbb']]){x.strokeStyle=c_;x.lineWidth=l/11;x.beginPath();for(let i=0;i<n;i++){const a=(i*97+t*90)%W,b=(i*53+t*v)%H;x.moveTo(a,b);x.lineTo(a-l*.25,b+l)}x.stroke()}
+  x.strokeStyle='#d8ecff88';x.lineWidth=1;for(let i=0;i<30;i++){const k=(t*2+i*.37)%1;x.beginPath();x.ellipse((i*211)%W,H*.3+(i*89)%(H*.7),k*11,k*4,0,0,7);x.stroke()}}
+ else if(p.snow){box(0,0,W,H,'#dde8ff18');for(let i=0;i<130;i++){const r=1+i%3,a=((i*131+Math.sin(t+i)*22)%W+W)%W,b=(i*71+t*(25+r*18))%H;circle(a,b,r,'#fffd')}}}
+function update(dt){let mx=joy.x+(keys.ArrowRight||0)-(keys.ArrowLeft||0),my=joy.y+(keys.ArrowDown||0)-(keys.ArrowUp||0);
+ const k_=Math.min(1,dt*10);p.vx+=(mx-p.vx)*k_;p.vy+=(my-p.vy)*k_;mx=Math.abs(p.vx)<.05?0:p.vx;my=Math.abs(p.vy)<.05?0:p.vy;if(!mx&&!my)p.walk=0;let nx=Math.max(20,Math.min(2380,p.x+mx*(p.drive?(p.turbo?560:420):p.boots?260:190)*dt)),ny=Math.max(80,Math.min(870,p.y+my*(p.drive?(p.turbo?560:420):p.boots?260:190)*dt));
+ const ox_=p.x,oy_=p.y;
+ if(scene&&scene!='drive'){p.x=Math.max(60,Math.min(740,p.x+mx*190*dt));p.y=Math.max(150,Math.min(410,p.y+my*190*dt));nx=p.x;ny=p.y}
+ if(scene=='drive'){trip.t+=dt;const k=Math.min(1,trip.t/10),e=k*k*(3-2*k)*.5+k*.5;p.x=trip.home?2330-2250*e:80+2250*e;p.y=345;p.face=trip.home?-1:1;p.walk+=dt*18;nx=p.x;ny=p.y;if(k>=1){if(!trip.home)go(trip.to);else{scene=null;[p.x,p.y]=back;p.vx=p.vy=0;say('گەیشتیتەوە گوند 🏡')}}}
+ else if((scene=='hawler'||scene=='penjwen')&&p.x<=62&&Math.abs(p.y-335)<50){startTrip(scene,true);nx=p.x;ny=p.y}
+ if(!scene&&p.x>2350)for(const[k,[y]]of Object.entries(ROADS))if(Math.abs(p.y-y)<55){if(p.drive){startTrip(k);nx=p.x;ny=p.y}else if(msgT<=0)say('ڕێگاکە دوورە، بە سەیارە وەرە 🚗',2)}
+ const wet=(a,b)=>a>790&&a<870&&!(p.bridge&&b>415&&b<485);
+ if(!wet(nx,p.y))p.x=nx;else if(!p.bridge&&msgT<=0)say('پردەکە شکاوە. بە ٨ دار دروستی بکە',2);if(!wet(p.x,ny))p.y=ny;
+ if(LV[p.lv][1]()){p.lv++;p.hp=100;p.food=100;p.water=100;p.wood+=5;p.wheat+=4;p.honey+=2;p.prize='مەرحەلەی '+ku(p.lv)+' تەواو بوو!';p.pt=4}
+ if(mx||my){p.walk+=dt*12;if(mx)p.face=mx>0?1:-1}
+ p.food-=.9*dt;p.water-=1.3*dt;
+ if(p.food<=0)p.hp-=4*dt;if(p.water<=0)p.hp-=6*dt;
+ if(p.rain>0){p.rain-=dt;if(p.barrel)p.stored=Math.min(200,p.stored+9*dt)}
+ p.t+=dt;p.pt-=dt;if(p.t>25)newDay();msgT-=dt;clamp();if(p.hp<=0){state='lose';document.getElementById('nm').hidden=false}
+ warnT-=dt;if((p.food<25||p.water<25)&&warnT<=0){warnT=5;beep(220,.15,.4);try{navigator.vibrate(200)}catch(e){}}}
+function box(a,b,w,h,col){x.fillStyle=col;x.fillRect(a,b,w,h)}
+function tree(a,b,d,l){x.fillStyle='#0003';x.beginPath();x.ellipse(a+6,b+30,26,7,0,0,7);x.fill();box(a-4,b,8,30,'#6b4423');for(const[u,v,r]of[[-13,-2,17],[13,-2,17],[0,-16,20]]){circle(a+u,b+v,r,d);circle(a+u-4,b+v-5,r*.6,l)}}
+function poly(col,...v){x.fillStyle=col;x.beginPath();x.moveTo(v[0],v[1]);for(let i=2;i<v.length;i+=2)x.lineTo(v[i],v[i+1]);x.fill()}
+const canCar=()=>p.car&&!scene&&(p.drive||Math.hypot(p.x-p.cx,p.y-p.cy)<80),carB=()=>[W-80,H-185];
+function toggleCar(){if(p.drive){p.drive=0;p.cx=p.x;p.cy=p.y;p.y=Math.min(870,p.y+30);say('دابەزیت',1)}else{p.drive=1;p.x=p.cx;p.y=p.cy;say('سواری سەیارە بوویت 🚗',1.5)}beep(330,.1,.3)}
+function car(a,b,f){x.save();x.translate(a,b);x.scale(f,1);x.fillStyle='#0005';x.beginPath();x.ellipse(0,26,48,8,0,0,7);x.fill();
+ poly('#8e1f1a',-28,-2,-18,-27,16,-27,30,-2);poly('#bfe3f5',-22,-3,-14,-22,-2,-22,-2,-3);poly('#9fd0ea',3,-3,3,-22,13,-22,24,-3);
+ rr(-46,-5,92,25,9,grad(-5,25,'#e2453a','#8e1f1a'));box(-4,0,9,3,'#eee');circle(43,4,4,p.t>14?'#fff6b0':'#ffe9a8');box(-46,2,4,8,'#ffb020');
+ const r=p.drive&&p.walk?p.walk:0;for(const u of[-27,27]){circle(u,20,11,'#1b1b1b');circle(u,20,5,'#c9ced6');box(u+Math.cos(r)*4-1,19+Math.sin(r)*4,3,3,'#333')}
+ if(p.drive)circle(8,-13,5,'#e0ac7e');x.restore()}
+const BUILD={house:['🏠 خانووی نوێ (ڕۆژی +٣🪙)',20,40],well:['⛲ بیر (ئاو)',8,15],coop:['🐔 کولانە (ڕۆژی +١🥚)',10,20],tree:['🍎 دار سێو (ڕۆژی +١🍎)',2,8],bench:['🪑 کورسی (پشوو)',4,0],lamp:['🏮 چرای کۆڵان',3,10],fence:['🚧 پەرژین',2,0],flower:['🌷 باخچەی گوڵ',0,5]};
+const buildB=()=>[W-170,H-62],count=k=>p.built.filter(o=>o[0]==k).length;
+const extra=()=>p.built.filter(o=>o[0]=='well'||o[0]=='bench').map(o=>({k:o[0]=='well'?'spring':'bench',x:o[1],y:o[2],n:o[0]=='well'?'ئاو هەڵبگرە':'دابنیشە'}));
+function buildMenu(){open_('🔨 چی دروست دەکەیت؟',()=>[...Object.entries(BUILD).map(([k,[t,w,c]])=>[t+'  '+ku(w)+'🪵 '+ku(c)+'🪙',()=>{
+ if(p.wood<w||p.coin<c)return say('دار یان پارەت کەمە');
+ if((p.x>750&&p.x<910)||spots.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<75)||p.built.some(o=>Math.hypot(o[1]-p.x,o[2]-p.y)<55))return say('لێرە جێگە نییە، بڕۆ شوێنێکی بەتاڵ');
+ p.wood-=w;p.coin-=c;p.built.push([k,Math.round(p.x),Math.round(p.y)]);p.y=Math.min(870,p.y+45);menu=null;say('دروست کرا ✅')}]),
+ ['🗑️ نزیکترین شت لابە',()=>{const i=p.built.findIndex(o=>Math.hypot(o[1]-p.x,o[2]-p.y)<80);if(i<0)return say('هیچ شتێکی خۆت لێرە نییە');const[k]=p.built.splice(i,1)[0];p.wood+=BUILD[k][1]>>1;menu=null;say('لابرا')},'#7a2a20']])}
+function drawBuilt([k,a,b]){
+ if(k=='house')house(a,b+22,90,52,'#c7a579','#9b4a34');
+ else if(k=='well'){box(a-22,b-4,44,24,'#8d8f8a');box(a-18,b-34,4,32,'#6b4423');box(a+14,b-34,4,32,'#6b4423');poly('#8c3a28',a-28,b-30,a,b-50,a+28,b-30);box(a-15,b,30,6,'#4aa8e0')}
+ else if(k=='coop'){box(a-22,b-10,44,28,'#9b6b43');poly('#7b3f2a',a-28,b-8,a,b-30,a+28,b-8);txt('🐔',a+30,b+14,20)}
+ else if(k=='tree'){tree(a,b-8,'#2f6b2c','#4f9a3c');for(const u of[-10,2,12])circle(a+u,b-18+u%5,3.5,'#d8322a')}
+ else if(k=='bench'){box(a-24,b,48,8,'#8a5a30');box(a-24,b-14,48,6,'#8a5a30');box(a-20,b+8,5,10,'#444');box(a+15,b+8,5,10,'#444')}
+ else if(k=='lamp'){box(a-2,b-34,5,56,'#333');if(p.t>13)circle(a,b-38,30,'#ffd76633');circle(a,b-38,8,p.t>13?'#ffd766':'#ddd')}
+ else if(k=='fence')for(let u=-27;u<28;u+=18){box(a+u-3,b-10,6,26,'#7a5530');box(a+u-9,b-3,18,5,'#8a6440')}
+ else for(let i=0;i<12;i++){const u=a-20+i%4*13,v=b-8+(i/4|0)*11;box(u,v,2,9,'#3d6b2a');circle(u+1,v,4,['#e8455f','#ffd93d','#fff','#b58cff'][i%4])}}
+function cityArt(){const hot=scene=='hawler',t=performance.now()/1000;box(0,0,800,450,grad(0,200,hot?'#f7b955':'#8fa6c4',hot?'#fde6b0':'#e6eef7'));
+ if(hot){circle(690,55,30,'#fff3a0');citadel(400,186,1)}
+ else poly('#5d6f88',0,190,200,30,340,150,520,20,800,190);
+ if(!hot){poly('#fff',160,62,200,30,240,66);poly('#fff',480,54,520,20,562,56)}
+ box(0,180,800,270,hot?'#d8b477':'#e8eef3');box(0,300,800,70,'#55585e');for(let i=0;i<14;i++)box(i*62,333,30,4,'#eee');
+ house(170,230,130,hot?70:60,hot?'#e2c28c':'#8a7a6a',hot?'#a8552f':'#e8f0f6');house(620,230,130,80,hot?'#d9b27a':'#77685c',hot?'#2f6f8f':'#e8f0f6');txt('💰 فرۆشتن',170,265,17,'#222');txt('✨ کڕین',620,265,17,'#222');
+ for(const u of[55,300,500,745])if(hot){box(u-4,215,8,55,'#7a5530');txt('🌴',u,215,48)}else tree(u,230,'#2a4a3a','#e6f0f2');
+ txt(hot?'هەولێر':'پێنجوێن',400,215,24,'#222');rr(14,262,150,30,6,'#1f6b45','#fff');txt('👈 گوند',89,277,15);if(p.drive)car(p.x,p.y,p.face);else{man(p.x,p.y,0,p.face,p.walk?Math.sin(p.walk)*4:0,p.shirt);txt(p.name,p.x,p.y-42,13,'#222')}
+ if(!hot)for(let i=0;i<90;i++)circle((i*131+Math.sin(t+i)*18+800)%800,(i*71+t*(25+i%3*20))%450,1+i%3,'#fff')}
+function citadel(a,b,k){x.save();x.translate(a,b);x.scale(k,k);poly('#a8814f',-135,0,-95,-48,95,-48,135,0);box(-98,-86,196,40,'#d2a86a');for(let i=0;i<9;i++){const u=-94+i*22;box(u,-94,12,10,'#d2a86a');box(u+3,-74,9,20,'#6b4a2a');circle(u+7.5,-74,4.5,'#6b4a2a')}box(-20,-112,40,66,'#c4975a');box(-8,-70,16,24,'#4a2f1b');box(0,-138,3,28,'#444');box(3,-138,24,6,'#d8322a');box(3,-132,24,6,'#fff');box(3,-126,24,6,'#2f8a45');circle(15,-129,4,'#ffd21f');x.restore()}
+function tripArt(){const hot=trip.to=='hawler',cam=Math.max(0,Math.min(1600,p.x-400));x.save();x.translate(-cam,0);
+ box(0,0,2400,450,grad(0,200,hot?'#f7b955':'#8fa6c4','#e8eef4'));for(let i=0;i<9;i++){const u=i*300;poly(hot?'#b98a52':'#66778c',u-170,195,u,90+i%3*30,u+170,195)}
+ for(let i=0;i<7;i++){const u=(i*410+performance.now()/90)%2700-150;for(const[a,b,r]of[[0,50,20],[24,42,26],[50,52,18]])circle(u+a,b+i%3*14,r,'#ffffffcc')}
+ for(let i=0;i<11;i++){const u=i*240+cam*.4;x.fillStyle=u>1500?(hot?'#c79c62':'#cfd9e2'):'#5d8a45';x.beginPath();x.ellipse(u,215,180,45+i%3*12,0,3.14,6.29);x.fill()}
+ box(0,210,2400,240,grad(210,240,'#7fae55','#55813a'));box(1200,210,1200,240,grad(210,240,hot?'#e6c890':'#f4f8fb',hot?'#c29a63':'#c8d4de'));
+ box(0,268,2400,134,'#a8946f');box(0,280,2400,110,grad(280,110,'#55585f','#33353b'));box(0,286,2400,3,'#f4f4f4');box(0,381,2400,3,'#f4f4f4');for(let u=20;u<2400;u+=70){box(u,332,36,3,'#ffd93d');box(u,338,36,3,'#ffd93d')}
+ for(let u=0;u<2400;u+=60)box(u,262,5,18,'#d9dde2');box(0,264,2400,5,'#c3c9d1');
+ for(let u=150;u<2400;u+=330){box(u,150,5,118,'#4a4f57');box(u,150,30,4,'#4a4f57');circle(u+30,156,6,'#ffe9a0');circle(u+30,156,16,'#ffe9a033')}
+ for(let i=0;i<13;i++){const u=90+i*185;if(hot&&u>1200)txt('🌴',u,240,46);else tree(u,226,'#245a2e',!hot&&u>1200?'#eef4f6':'#3f8a42');const v=180+i*185;circle(v,415,6,'#8b8d86');for(let j=0;j<4;j++)circle(v+30+j*16,430-j%2*9,3,'#ffd93d')}
+ house(520,262,90,48,'#c7a579','#9b4a34');house(1500,262,90,48,'#d9c29a','#2f6f8f');
+ if(hot)citadel(2260,240,.9);else txt('🏔️',2260,215,80);
+ for(const u of[260,1250,2050]){box(u,215,6,50,'#6b4423');rr(u-62,190,132,32,6,'#1f6b45','#fff');txt((trip.home?'👈 گوند':'👉 '+ROADS[trip.to][1])+' '+ku(Math.round((trip.home?u:2400-u)/40))+'کم',u+3,206,14)}
+ x.save();x.translate(p.x,p.y+Math.sin(p.walk)*.8);x.scale(1.5,1.5);car(0,0,p.face);x.restore();for(let i=1;i<4;i++)circle(p.x-p.face*(68+i*17),p.y+26-i*3,4+i*3,`rgba(200,200,200,${.35-i*.08})`);x.restore();
+ rr(250,20,300,12,6,'#0006');rr(250,20,Math.max(12,300*Math.min(1,trip.t/10)),12,6,'#ffd766');
+ if(!hot&&cam>700)for(let i=0;i<80;i++)circle((i*131)%800,(i*71+performance.now()/18)%450,1+i%3,'#fff')}
+function room(){if(scene=='drive')return tripArt();if(scene=='hawler'||scene=='penjwen')return cityArt();box(0,0,800,450,'#8b6a48');box(0,0,800,110,'#d8c3a0');for(let i=0;i<12;i++)box(0,120+i*30,800,2,'#0002');box(360,425,80,25,'#4a2f1b');
+ if(scene=='hut'){box(100,130,170,80,'#8c2f2f');box(108,138,40,64,'#eee');box(380,225,100,50,'#6b4423');txt('🫓🥛🍲',430,245,24);box(600,70,80,110,'#5a3a20');txt('👕',640,125,34);txt('🏮',320,70,34)}
+ else{[[180,'🧺 فرۆشتن'],[400,'🛒 کڕین'],[630,'🐐🐔🚗']].forEach(([u,t])=>{box(u-70,130,140,55,'#6b4423');txt(t,u,155,19)});man(400,100,1,1,0)}
+ man(p.x,p.y,0,p.face,p.walk?Math.sin(p.walk)*4:0,p.shirt);txt(p.name,p.x,p.y-42,13,'#fff')}
+function grad(y,h,a,b){const g=x.createLinearGradient(0,y,0,y+h);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+function win(a,b,lit){box(a-11,b-2,22,22,'#5a3a20');box(a-8,b+1,16,16,lit?'#ffd766':grad(b,16,'#bfe3f5','#3d627a'));box(a-1,b+1,2,16,'#5a3a20');box(a-8,b+8,16,2,'#5a3a20');box(a-14,b+20,28,4,'#ddd3bd')}
+function house(a,base,w,h,wall,roof){const t=base-h,l=a-w/2,lit=p.t>14;
+ x.fillStyle='#0004';x.beginPath();x.ellipse(a+10,base+2,w*.65,11,0,0,7);x.fill();
+ box(l,t,w,h,wall);for(let r=0,y=t+2;y<base-8;r++,y+=10)for(let u=r%2*9;u<w-6;u+=18)box(l+u+1,y,15,8,(u+r)%5?'#ffffff14':'#00000018');
+ box(l,t,w,h,grad(t,h,'#00000000','#00000040'));box(l+w-9,t,9,h,'#0003');box(l-3,base-8,w+6,9,'#6d675e');
+ box(a+w/4,t-38,13,30,'#8b4a35');for(let i=0;i<3;i++){const k=(performance.now()/1400+i/3)%1;circle(a+w/4+7+k*14,t-42-k*32,4+k*7,`rgba(220,220,220,${.5-k*.5})`)}
+ const rh=Math.min(46,w*.36);poly(roof,l-14,t+3,l+w*.18,t-rh,l+w*.82,t-rh,l+w+14,t+3);
+ x.save();x.clip();for(let r=0;r<6;r++){const y=t-rh+r*rh/5;box(l-16,y,w+32,2,'#0004');for(let u=r%2*6;u<w+28;u+=12)box(l-14+u,y,1.5,rh/5,'#0003')}x.restore();
+ box(l-15,t+1,w+30,4,'#4a2f1b');box(a-13,base-34,26,34,'#3b2313');box(a-10,base-31,20,31,grad(base-31,31,'#8a5a30','#5a381c'));for(let i=-4;i<8;i+=6)box(a+i,base-31,1,31,'#0005');circle(a+6,base-15,2,'#f0c04a');box(a-17,base,34,5,'#aaa294');
+ if(w>80)for(const d of[-1,1]){win(a+d*w*.32,base-32,lit);if(h>75)win(a+d*w*.32,t+10,lit)}}
+function man(a,b,old,f,l,shirt){x.fillStyle='#0004';x.beginPath();x.ellipse(a,b+27,14,4,0,0,7);x.fill();b-=Math.abs(l)*.6;x.lineCap='round';x.lineWidth=5;x.strokeStyle=old?'#6b5a45':shirt||'#3f5e4a';for(const d of[-1,1]){x.beginPath();x.moveTo(a+d*8,b-7);x.lineTo(a+d*15,b+7+l*d);x.stroke();circle(a+d*15,b+9+l*d,3,'#e0ac7e')}box(a-9+l,b+10,8,16,'#4a4238');box(a+1-l,b+10,8,16,'#4a4238');
+ poly(old?'#6b5a45':shirt||'#3f5e4a',a-13,b+14,a-9,b-10,a+9,b-10,a+13,b+14);box(a-11,b+2,22,6,old?'#b33a2b':'#d9a62e');box(a-2,b-10,4,12,'#eee');
+ circle(a,b-19,10,'#e0ac7e');circle(a,b-26,9,old?'#ddd':'#222');box(a-11,b-28,22,7,old?'#8c2f2f':'#333');
+ circle(a+f*3,b-20,1.6,'#222');box(a-6+f*2,b-16,12,3,old?'#eee':'#2a1a10')}
+const art={road(a,b){box(a-4,b-10,8,50,'#6b4423');rr(a-48,b-45,86,36,6,'#2f6f8f');txt('🛣️ شارەکان',a-5,b-27,14)},
+bridge(a,b){if(!p.bridge){box(a-30,b-48,5,30,'#6b4423');box(a-48,b-62,42,24,'#caa06a');txt('🔨',a-27,b-50,18)}},
+pond(a,b){x.fillStyle='#3f97d4';x.beginPath();x.ellipse(a,b,90,48,0,0,7);x.fill();txt('🐟',a-30,b+8,22);txt('🎣',a+55,b-25,30)},
+hawre(a,b){x.save();x.translate(a,b);x.scale(.7,.7);man(0,0,0,p.x<a?-1:1,0);x.restore();txt('هاوڕێ',a,b+32,13)},
+amina(a,b){box(a-100,b-60,60,50,'#b48a63');poly('#8c4a32',a-108,b-58,a-70,b-90,a-32,b-58);poly('#8e3f86',a-16,b+22,a-7,b-10,a+7,b-10,a+16,b+22);circle(a,b-18,13,'#2e8b7a');circle(a,b-16,9,'#e0ac7e');txt('پوورە ئامینە',a,b+38,13)},
+azad(a,b){man(a,b,0,-1,0);box(a+15,b-25,3,48,'#6b4423');txt('🐑',a+55,b+5,32);txt('🐑',a-55,b+18,32);txt('ئازاد',a,b+38,13)},
+bees(a,b){for(let i=0;i<3;i++){const u=a-48+i*34;box(u+3,b+16,4,14,'#5a3a20');box(u+21,b+16,4,14,'#5a3a20');for(let j=0;j<3;j++)box(u,b-14+j*10,28,9,'#e0a94a');poly('#7a4b25',u-4,b-13,u+14,b-28,u+32,b-13);circle(u+14,b+8,3,'#2a1a10');txt('🐝',u+14+Math.cos(performance.now()/300+i*2)*14,b-34+Math.sin(performance.now()/200+i)*7,12)}},
+apple(a,b){for(const i of[-55,0,55]){tree(a+i,b,'#2f6b2c','#4f9a3c');for(let j=0;j<5;j++)circle(a+i-16+j*8,b-16+j%3*9,3.5,'#d8322a')}},
+mill(a,b){box(a-40,b-35,80,70,'#9a9388');poly('#5d4030',a-50,b-33,a,b-72,a+50,b-33);const t=performance.now()/900;x.strokeStyle='#5a3a20';x.lineWidth=5;for(let i=0;i<6;i++){x.beginPath();x.moveTo(a-44,b+10);x.lineTo(a-44+Math.cos(t+i)*28,b+10+Math.sin(t+i)*28);x.stroke()}},
+hut(a,b){const h=p.house;house(a,b+36,96+h*22,h>1?86:56,['#a9825a','#c9b08a','#d8c3a0','#efe6d0'][h],['#b08d3e','#a04a32','#8c3a28','#2f6f8f'][h]);if(h>2)txt('🚩',a,b-98,22)},
+up(a,b){txt('🔨',a+30,b,30)},
+shop(a,b){house(a,b-12,140,60,'#b9a58a','#7d3b2a');box(a-55,b-20,110,45,'#8a5a30');for(let i=0;i<6;i++)box(a-60+i*20,b-45,20,22,i%2?'#eee':'#c0392b');txt('🍅🍞🧺',a,b-8,22);txt('بازاڕ',a,b+40,14)},
+npc(a,b,s){house(a,b-12,104,54,'#cdb590',s.col);man(a+24,b,0,p.x<a?-1:1,0,s.col);txt(s.who,a,b+38,13)},
+corn(a,b,s){plot(a,b,s,'#ffe23a')},potato(a,b,s){plot(a,b,s,'#c99a5b')},melon(a,b,s){plot(a,b,s,'#1f7a3a')},
+spring(a,b){poly('#8d8f8a',a-45,b+5,a-20,b-48,a+10,b-20,a+32,b-38,a+48,b+5);box(a-5,b-18,10,28,'#8fd3ff');x.fillStyle='#4aa8e0';x.beginPath();x.ellipse(a,b+18,46,18,0,0,7);x.fill()},
+tanur(a,b){circle(a,b+8,28,'#b5653b');circle(a,b,17,'#3a1d10');circle(a,b,9+Math.sin(performance.now()/120)*2,'#ff8c1a')},
+barrel(a,b){x.globalAlpha=p.barrel?1:.35;box(a-18,b-24,36,48,'#7a4b25');box(a-20,b-14,40,5,'#444');box(a-20,b+9,40,5,'#444');x.globalAlpha=1;if(p.barrel)txt(ku(p.stored)+'💧',a,b+36,14)},
+coop(a,b){box(a-30,b-18,60,36,'#9b6b43');poly('#7b3f2a',a-38,b-16,a,b-42,a+38,b-16);box(a-8,b,16,18,'#2d1b10');txt('🐔',a-28,b+34,22);txt('🐓',a+26,b+28,22)},
+goat(a,b){for(let i=-2;i<3;i++)box(a+i*20-3,b-22,5,30,'#7a5530');box(a-45,b-14,92,4,'#7a5530');txt('🐐',a,b+10,42)},
+wood(a,b,s){if(s.cd){for(const i of[-24,2,26]){box(a+i-7,b+6,14,12,'#6b4423');circle(a+i,b+6,7,'#d2a56d')}return}a+=s.h?Math.sin(performance.now()/40)*2:0;txt('🪓',a+40,b+22,22);for(const[i,j]of[[-30,-22],[24,-28],[2,4]]){box(a+i-4,b+j,8,24,'#6b4423');tree(a+i,b+j+2,p.snow?'#b9c9cf':'#245a2e',p.snow?'#eef4f6':'#3f8a42')}},
+wheat(a,b,s){plot(a,b,s,'#e8c14b')},veg(a,b,s){plot(a,b,s,'#d83a2e')},
+rasul(a,b){man(a,b,1,p.x<a?-1:1,0);txt('مام ڕەسوڵ',a,b+38,13)}};
+function plot(a,b,s,col){box(a-70,b-40,140,80,'#7a5230');for(let r=0;r<4;r++){box(a-66,b-32+r*20,132,4,'#5e3d22');if(s.g)for(let i=0;i<9;i++){const u=a-60+i*15,v=b-32+r*20;box(u,v-(s.g>1?5:12),2,s.g>1?6:13,'#5fa83d');if(s.g==1)circle(u+1,v-13,4,col)}}
+ txt(s.n+': '+(!s.g?'بچێنە':s.g>1?'🌱':'ئامادەیە!'),a,b+52,13)}
+function draw(){box(0,0,W,H,'#000');x.save();x.translate(ox,oy);x.scale(S,S);x.beginPath();x.rect(0,0,800,450);x.clip();
+ if(!scene)x.translate(-Math.max(0,Math.min(1600,p.x-400)),-Math.max(0,Math.min(450,p.y-225)));
+ if(scene){room();x.restore()}else{const snow=p.snow;box(0,0,2400,900,snow?'#c9d3cf':grad(0,900,snow?'#dce4e2':'#86b257',snow?'#aebbb7':'#4d7c34'));
+ poly('#7d8c9e',0,70,110,0,230,70);poly('#66778c',170,70,330,5,480,70);poly('#7d8c9e',430,70,620,0,800,70);
+ for(let i=0;i<70;i++)box((i*131)%800,75+(i*83)%370,3,7,snow?'#eef':'#5a8a3a');
+ for(let i=0;i<330;i++)box((i*211)%2400,450+(i*97)%450,3,7,snow?'#eef':'#5a8a3a');
+ box(800,0,60,900,'#3f8fcb');if(p.bridge){box(785,425,90,55,'#8a5a30');for(let i=0;i<9;i++)box(787+i*10,425,2,55,'#5c3a1c')}else{box(785,425,24,55,'#8a5a30');box(852,425,23,55,'#8a5a30')}
+ x.strokeStyle='#c2a06e';x.lineWidth=24;x.beginPath();x.moveTo(400,240);x.lineTo(400,455);x.lineTo(785,455);x.moveTo(875,455);x.lineTo(1430,455);x.lineTo(1430,700);x.moveTo(400,455);x.lineTo(220,640);x.moveTo(1430,455);x.lineTo(2300,455);x.moveTo(1750,455);x.lineTo(1750,240);x.stroke();x.strokeStyle='#c2a06e';x.lineWidth=28;x.lineCap='round';x.beginPath();x.moveTo(0,240);x.quadraticCurveTo(200,200,400,230);x.quadraticCurveTo(600,265,800,290);x.moveTo(400,155);x.lineTo(400,230);x.stroke();
+ for(let i=0;i<34;i++){const u=800+(i*37)%54,v=(i*89+performance.now()/25)%900;if(!(p.bridge&&v>410&&v<485))box(u,v,7,2,'#ffffff66')}
+ for(let i=0;i<40;i++){const u=(i*619)%2400,v=110+(i*263)%780;circle(u,v,5,'#8b8d86');circle(u-1.5,v-1.5,3,'#b4b6ae')}
+ for(let u=20;u<760;u+=34){box(u,885,6,22,'#7a5530');box(u,890,34,4,'#8a6440')}
+ for(let i=0;i<6;i++)txt('🕊️',(performance.now()/18+i*430)%2500-50,90+i%3*22,15);
+ if(!snow){for(let i=0;i<60;i++){const u=(i*397)%2400,v=130+(i*173)%750;box(u,v,1.5,7,'#3d6b2a');circle(u,v,2.8,['#fff','#ffd93d','#e86a92','#b58cff'][i%4])}for(let i=0;i<8;i++){const t=performance.now()/900+i;txt('🦋',150+i*290+Math.sin(t)*40,200+(i*131)%600+Math.cos(t*1.7)*25,13)}}
+ for(const[k,[y,name]]of Object.entries(ROADS)){x.strokeStyle='#4b4e55';x.lineWidth=46;x.beginPath();x.moveTo(2100,455);x.quadraticCurveTo(2180,y,2400,y);x.stroke();x.setLineDash([14,12]);x.strokeStyle='#ffd93d';x.lineWidth=3;x.stroke();x.setLineDash([]);
+  box(2226,y-78,7,46,'#6b4423');rr(2170,y-108,150,34,6,k=='hawler'?'#b8701f':'#2f6f8f','#fff');txt('👉 '+name,2245,y-91,16);if(k=='hawler')citadel(2245,y-114,.55);else txt('🏔️',2245,y-145,60)}
+ spots.filter(on).forEach(s=>art[s.k](s.x,s.y,s));
+ p.built.forEach(drawBuilt);if(p.dog){p.dx??=p.x;p.dy??=p.y;p.dx+=(p.x-p.face*45-p.dx)*.06;p.dy+=(p.y+12-p.dy)*.06;txt('🐕',p.dx,p.dy,28)}
+ if(p.car&&!p.drive)car(p.cx,p.cy,1);if(p.drive)car(p.x,p.y,p.face);else{man(p.x,p.y,0,p.face,p.walk?Math.sin(p.walk)*4:0,p.shirt);txt(p.name,p.x,p.y-42,13)}
+ const night=Math.max(0,(p.t-14)/11)*(p.lamp?.6:1);
+ if(night){const g=x.createRadialGradient(p.x,p.y,40,p.x,p.y,240);g.addColorStop(0,`rgba(255,160,50,${night*.1})`);g.addColorStop(1,`rgba(5,8,35,${night*.85})`);box(0,0,2400,900,g)}
+ if(p.t>13&&p.t<19)box(0,0,2400,900,'#ff7a2a22');x.restore()}
+ if(!scene)weather();
+  bar('❤️',p.hp,22,'#e74c3c');bar('🍞',p.food,44,'#e6a23c');bar('💧',p.water,66,'#3d9be0');
+ txt('ڕۆژی '+ku(p.day)+(p.endless?'':' / ١٠٠'),W-80,22,18);
+ if(p.food<25||p.water<25){const al=.5+Math.sin(performance.now()/200)*.4;x.strokeStyle=`rgba(230,40,30,${al})`;x.lineWidth=10;x.strokeRect(5,5,W-10,H-10);box(W/2-175,52,350,32,'#a31f16ee');txt('⚠️ '+(p.water<25&&p.food<25?'نان و ئاوت کەمە!':p.water<25?'ئاوت کەمە! بڕۆ بۆ کانی':'نانت کەمە! لە ماڵەوە نان بخۆ'),W/2,68,15)}
+ if(canCar()){const[u,v]=carB();circle(u,v,34,'#ffffff55');txt(p.drive?'🚶':'🚗',u,v,28);txt(p.drive?'دابەزە':'سواربە',u,v-44,13)}
+ if(!scene){const[u,v]=buildB();circle(u,v,28,'#ffffff44');txt('🔨',u,v,24)}
+ if(p.pt>0){box(W/2-170,H/2-60,340,110,'#2a1a05ee');txt('🎁 '+p.prize,W/2,H/2-32,20,'#ffd766');txt('پاداشت: +٥🪵  +٤🌾  +٢🍯',W/2,H/2+2,17);txt('تەندروستی و تێری و ئاو پڕ بوونەوە',W/2,H/2+28,14,'#bbf7bb')}
+ const[ex,ey]=eatB(),[sx,sy]=gear();circle(ex,ey,22,'#0007');txt('🎒',ex,ey,22);circle(sx,sy,22,'#0007');txt('⚙️',sx,sy,20);txt('⭐ '+ku(p.lv+1)+'/'+ku(LV.length)+': '+LV[p.lv][0],W/2,H-14,13,'#ffe08a');
+ if(msgT>0){x.fillStyle='#000a';x.fillRect(W/2-190,8,380,34);txt(msg,W/2,25,15)}
+ const[jx,jy]=base(),[bx,by]=btn(),s=near();
+ circle(jx,jy,46,'#fff3');circle(jx+joy.x*32,jy+joy.y*32,24,'#fffa');
+ circle(bx,by,42,s?'#ffb83dcc':'#fff3');txt('✋',bx,by,36);if(s)txt(s.k=='barrel'&&!p.barrel?'دروستی بکە (٤ 🪵)':s.n,bx-20,by-66,16);
+ if(menu)drawMenu();
+ if(state=='win'){box(0,0,W,H,'#08102aee');txt('🎉 پیرۆزە '+p.name+'! ١٠٠ ڕۆژت تەواو کرد',W/2,H/2-55,22,'#ffd766');txt('چی دەکەیت؟',W/2,H/2-15,16);rr(W/2+15,H/2+15,210,50,14,'#2f7d45');txt('▶️ بەردەوام دەبم',W/2+120,H/2+40,17);rr(W/2-225,H/2+15,210,50,14,'#a3402a');txt('🔁 گەڕانەوە بۆ سەرەتا',W/2-120,H/2+40,16)}
+ else if(state!='play'){x.fillStyle='#08102aee';x.fillRect(0,0,W,H);
+  const t=state=='intro'?['١٠٠ ڕۆژ بێ کارەبا','مۆبایلەکەت بە پانی بگرە','دەستت لە هەر شوێنێک بدە بۆ دەستپێکردن']:state=='lose'?['دۆڕایت','ڕۆژی '+ku(p.day)+' هێزت نەما','دەست لێبدە بۆ دووبارەکردنەوە']:['کارەبا هاتەوە! 💡',p.friends>=20?'بەڵام گەڕەک لە دەوری ئاگر مایەوە؛ یەکتریان دۆزییەوە':'١٠٠ ڕۆژت بڕی و مایتەوە','دەست لێبدە بۆ دووبارەکردنەوە'];
+  txt(t[0],W/2,H/2-60,34,'#ffbd4a');txt(t[1],W/2,H/2,18);txt(t[2],W/2,H/2+55,15,'#bbc')}}
+load();document.getElementById('nm').value=p.name=='هەژار'?'':p.name;size();let last=performance.now();
+(function loop(n){requestAnimationFrame(loop);if(n-last<1000/Q[set.q][2]-2)return;const dt=Math.min(.1,(n-last)/1000)||0;last=n;if(state=='play'&&!menu)update(dt);draw()})(last);
+</script>
+</body>
+</html>
